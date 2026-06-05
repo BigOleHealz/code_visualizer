@@ -17,10 +17,10 @@ export async function buildFlowGraphs(
   wasmConfig: ParserWasmConfig
 ): Promise<FlowGraph[]> {
   const graphs: FlowGraph[] = [];
-  await ensureParserInitialized(wasmConfig.runtimeWasmPath);
 
   for (const unit of units) {
     if (unit.language === "python") {
+      await ensureParserInitialized(wasmConfig.runtimeWasmPath);
       const parser = new Parser();
       const pythonLanguage = await loadPythonLanguage(
         wasmConfig.pythonGrammarWasmPath

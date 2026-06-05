@@ -18,24 +18,54 @@ export function activate(context: vscode.ExtensionContext): void {
           `Command invoked. target=${target ? target.toString() : "none"}`
         );
 
+        if (!target) {
+          output.appendLine("No file or folder selected. Opening placeholder panel.");
+          ExplorerPanel.createOrShow(context.extensionUri, output);
+          void vscode.window.showInformationMessage(
+            "Select a Python or TypeScript file (or folder) and run the command again."
+          );
+          return;
+        }
+
         const sourceProvider = new FileSystemProvider(target);
         const sourceUnits = await sourceProvider.collect();
         output.appendLine(
           `FileSystemProvider collected ${sourceUnits.length} source unit(s).`
         );
 
+        if (sourceUnits.length === 0) {
+          output.appendLine("No supported source files found. Opening placeholder panel.");
+          ExplorerPanel.createOrShow(context.extensionUri, output, target);
+          void vscode.window.showInformationMessage(
+            "No .py, .ts, or .tsx files were found for visualization."
+          );
+          return;
+        }
+
+        const hasPythonSources = sourceUnits.some(
+          (sourceUnit) => sourceUnit.language === "python"
+        );
         const grammarDir = vscode.Uri.joinPath(
           context.extensionUri,
           "media",
           "grammars"
         );
+        const runtimeWasmUri = vscode.Uri.joinPath(grammarDir, "tree-sitter.wasm");
+        const pythonWasmUri = vscode.Uri.joinPath(
+          grammarDir,
+          "tree-sitter-python.wasm"
+        );
+
+        if (hasPythonSources) {
+          output.appendLine(`Using tree-sitter runtime: ${runtimeWasmUri.fsPath}`);
+          output.appendLine(`Using python grammar: ${pythonWasmUri.fsPath}`);
+          await vscode.workspace.fs.stat(runtimeWasmUri);
+          await vscode.workspace.fs.stat(pythonWasmUri);
+        }
 
         const flowGraphs = await buildFlowGraphs(sourceUnits, {
-          runtimeWasmPath: vscode.Uri.joinPath(grammarDir, "tree-sitter.wasm").fsPath,
-          pythonGrammarWasmPath: vscode.Uri.joinPath(
-            grammarDir,
-            "tree-sitter-python.wasm"
-          ).fsPath
+          runtimeWasmPath: runtimeWasmUri.fsPath,
+          pythonGrammarWasmPath: pythonWasmUri.fsPath
         });
 
         output.appendLine(`Generated ${flowGraphs.length} flow graph(s).`);
@@ -46,9 +76,13 @@ export function activate(context: vscode.ExtensionContext): void {
 
         ExplorerPanel.createOrShow(context.extensionUri, output, target, flowGraphs);
       } catch (error) {
-        const message =
-          error instanceof Error ? error.message : "Unknown parse error.";
+        const errorDetails =
+          error instanceof Error
+            ? `${error.message}\n${error.stack ?? ""}`
+            : String(error);
+        const message = error instanceof Error ? error.message : "Unknown parse error.";
         output.appendLine(`Command failed: ${message}`);
+        output.appendLine(errorDetails);
         void vscode.window.showErrorMessage(
           `Visual Code Explorer failed: ${message}`
         );
