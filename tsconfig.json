@@ -12,6 +12,12 @@
     "sourceMap": true,
     "types": ["node", "vscode"]
   },
-  "include": ["src/**/*.ts", "webview-src/**/*.ts", "webview-src/**/*.d.ts", "vite.config.ts"],
+  "include": [
+    "src/**/*.ts",
+    "webview-src/**/*.ts",
+    "webview-src/**/*.d.ts",
+    "scripts/**/*.ts",
+    "vite.config.ts"
+  ],
   "exclude": ["dist", "media", "node_modules"]
 }

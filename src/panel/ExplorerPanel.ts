@@ -17,14 +17,15 @@ export class ExplorerPanel {
   public static createOrShow(
     extensionUri: vscode.Uri,
     output: vscode.OutputChannel,
-    resource?: vscode.Uri
+    resource?: vscode.Uri,
+    graphs: FlowGraph[] = []
   ): void {
     const column = vscode.ViewColumn.Beside;
 
     if (ExplorerPanel.currentPanel) {
       ExplorerPanel.currentPanel.panel.reveal(column);
       ExplorerPanel.currentPanel.log("Revealed existing panel.");
-      ExplorerPanel.currentPanel.renderPlaceholder(resource);
+      ExplorerPanel.currentPanel.renderGraphs(resource, graphs);
       return;
     }
 
@@ -40,8 +41,10 @@ export class ExplorerPanel {
     );
 
     ExplorerPanel.currentPanel = new ExplorerPanel(panel, extensionUri, output);
-    ExplorerPanel.currentPanel.renderPlaceholder(resource);
+    ExplorerPanel.currentPanel.renderGraphs(resource, graphs);
   }
+
+  private readonly graphsById = new Map<string, FlowGraph>();
 
   private constructor(
     public readonly panel: vscode.WebviewPanel,
@@ -68,27 +71,44 @@ export class ExplorerPanel {
 
       if (message.type === "selectFunction") {
         this.log(`webview -> host selectFunction: ${message.id}`);
+        const graph = this.graphsById.get(message.id);
+        if (!graph) {
+          this.log(`No graph found for function id: ${message.id}`);
+          return;
+        }
+
+        this.postToWebview({
+          type: "render",
+          graph
+        });
       }
     });
   }
 
-  private renderPlaceholder(resource?: vscode.Uri): void {
+  private renderGraphs(resource?: vscode.Uri, graphs: FlowGraph[] = []): void {
+    this.graphsById.clear();
+    for (const graph of graphs) {
+      this.graphsById.set(graph.rootFunction, graph);
+    }
+
     const functionLabel = resource?.path ? `Selected: ${resource.path}` : "No file selected yet";
 
     const graphListMessage: HostToWebviewMessage = {
       type: "graphList",
-      functions: [{ id: "placeholder", label: functionLabel }]
-    };
-
-    const placeholderGraph: FlowGraph = {
-      rootFunction: "placeholder",
-      nodes: [],
-      edges: []
+      functions:
+        graphs.length > 0
+          ? graphs.map((graph) => ({ id: graph.rootFunction, label: graph.rootFunction }))
+          : [{ id: "placeholder", label: functionLabel }]
     };
 
     const renderMessage: HostToWebviewMessage = {
       type: "render",
-      graph: placeholderGraph
+      graph:
+        graphs[0] ?? {
+          rootFunction: "placeholder",
+          nodes: [],
+          edges: []
+        }
     };
 
     this.postToWebview(graphListMessage);

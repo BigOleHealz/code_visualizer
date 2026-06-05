@@ -36,18 +36,25 @@
     }
   },
   "scripts": {
-    "build": "npm run build:extension && npm run build:webview",
+    "build": "npm run build:extension && npm run build:webview && npm run copy:grammars",
     "build:extension": "node esbuild.js",
     "build:webview": "vite build",
+    "copy:grammars": "node scripts/copy-grammars.js",
     "watch:extension": "node esbuild.js --watch",
     "watch:webview": "vite build --watch",
+    "dump:python-fixture": "tsx scripts/dump-python-fixture.ts",
     "check": "tsc --noEmit",
     "vscode:prepublish": "npm run build"
+  },
+  "dependencies": {
+    "@vscode/tree-sitter-wasm": "latest",
+    "web-tree-sitter": "latest"
   },
   "devDependencies": {
     "@types/node": "latest",
     "@types/vscode": "latest",
     "esbuild": "latest",
+    "tsx": "latest",
     "typescript": "latest",
     "vite": "latest"
   }

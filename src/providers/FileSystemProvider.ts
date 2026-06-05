@@ -13,30 +13,70 @@ export class FileSystemProvider implements SourceProvider {
       return [];
     }
 
-    const stat = await vscode.workspace.fs.stat(this.target);
+    return this.collectFromUri(this.target);
+  }
+
+  private async collectFromUri(target: vscode.Uri): Promise<SourceUnit[]> {
+    const stat = await vscode.workspace.fs.stat(target);
     if (stat.type & vscode.FileType.Directory) {
-      return [];
+      return this.collectFromDirectory(target);
     }
 
-    const extension = this.target.path.slice(this.target.path.lastIndexOf("."));
+    const sourceUnit = await this.readSourceUnit(target);
+    return sourceUnit ? [sourceUnit] : [];
+  }
+
+  private async collectFromDirectory(directory: vscode.Uri): Promise<SourceUnit[]> {
+    const sourceUnits: SourceUnit[] = [];
+    const entries = await vscode.workspace.fs.readDirectory(directory);
+
+    for (const [name, entryType] of entries) {
+      const childUri = vscode.Uri.joinPath(directory, name);
+      if (entryType & vscode.FileType.Directory) {
+        const nested = await this.collectFromDirectory(childUri);
+        sourceUnits.push(...nested);
+        continue;
+      }
+
+      if (!(entryType & vscode.FileType.File)) {
+        continue;
+      }
+
+      const sourceUnit = await this.readSourceUnit(childUri);
+      if (sourceUnit) {
+        sourceUnits.push(sourceUnit);
+      }
+    }
+
+    return sourceUnits;
+  }
+
+  private async readSourceUnit(uri: vscode.Uri): Promise<SourceUnit | undefined> {
+    const extension = this.fileExtension(uri.path);
     if (!SUPPORTED_EXTENSIONS.has(extension)) {
-      return [];
+      return undefined;
     }
 
     const language = this.toLanguage(extension);
     if (!language) {
-      return [];
+      return undefined;
     }
 
-    const bytes = await vscode.workspace.fs.readFile(this.target);
+    const bytes = await vscode.workspace.fs.readFile(uri);
+    return {
+      uri: uri.toString(),
+      language,
+      text: Buffer.from(bytes).toString("utf8")
+    };
+  }
 
-    return [
-      {
-        uri: this.target.toString(),
-        language,
-        text: Buffer.from(bytes).toString("utf8")
-      }
-    ];
+  private fileExtension(path: string): string {
+    const dotIndex = path.lastIndexOf(".");
+    if (dotIndex === -1) {
+      return "";
+    }
+
+    return path.slice(dotIndex);
   }
 
   private toLanguage(extension: string): SourceLanguage | undefined {
