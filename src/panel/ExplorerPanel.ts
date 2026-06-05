@@ -4,10 +4,9 @@ import { openSourceInEditor } from "../editor/openSource";
 
 type HostToWebviewMessage =
   | { type: "graphList"; functions: Array<{ id: string; label: string }> }
-  | { type: "render"; graph: FlowGraph | null };
+  | { type: "render"; graph: FlowGraph };
 
 type WebviewToHostMessage =
-  | { type: "ready" }
   | { type: "openSource"; source: SourceRange }
   | { type: "selectFunction"; id: string };
 
@@ -15,11 +14,16 @@ export class ExplorerPanel {
   public static readonly viewType = "visualCodeExplorer.panel";
   public static currentPanel: ExplorerPanel | undefined;
 
-  public static createOrShow(extensionUri: vscode.Uri, resource?: vscode.Uri): void {
+  public static createOrShow(
+    extensionUri: vscode.Uri,
+    output: vscode.OutputChannel,
+    resource?: vscode.Uri
+  ): void {
     const column = vscode.ViewColumn.Beside;
 
     if (ExplorerPanel.currentPanel) {
       ExplorerPanel.currentPanel.panel.reveal(column);
+      ExplorerPanel.currentPanel.log("Revealed existing panel.");
       ExplorerPanel.currentPanel.renderPlaceholder(resource);
       return;
     }
@@ -35,38 +39,35 @@ export class ExplorerPanel {
       }
     );
 
-    ExplorerPanel.currentPanel = new ExplorerPanel(panel, extensionUri);
+    ExplorerPanel.currentPanel = new ExplorerPanel(panel, extensionUri, output);
     ExplorerPanel.currentPanel.renderPlaceholder(resource);
   }
 
   private constructor(
     public readonly panel: vscode.WebviewPanel,
-    private readonly extensionUri: vscode.Uri
+    private readonly extensionUri: vscode.Uri,
+    private readonly output: vscode.OutputChannel
   ) {
     this.panel.onDidDispose(() => {
+      this.log("Panel disposed.");
       ExplorerPanel.currentPanel = undefined;
     });
 
     this.panel.webview.html = this.getHtml(this.panel.webview);
     this.setWebviewMessageListener();
+    this.log("Panel created. Waiting for webview messages.");
   }
 
   private setWebviewMessageListener(): void {
     this.panel.webview.onDidReceiveMessage(async (message: WebviewToHostMessage) => {
-      if (message.type === "ready") {
-        this.renderPlaceholder();
-        return;
-      }
-
       if (message.type === "openSource") {
+        this.log(`webview -> host openSource: ${message.source.uri}`);
         await openSourceInEditor(message.source);
         return;
       }
 
       if (message.type === "selectFunction") {
-        void vscode.window.showInformationMessage(
-          `Function selection scaffold received: ${message.id}`
-        );
+        this.log(`webview -> host selectFunction: ${message.id}`);
       }
     });
   }
@@ -79,13 +80,28 @@ export class ExplorerPanel {
       functions: [{ id: "placeholder", label: functionLabel }]
     };
 
-    const renderMessage: HostToWebviewMessage = {
-      type: "render",
-      graph: null
+    const placeholderGraph: FlowGraph = {
+      rootFunction: "placeholder",
+      nodes: [],
+      edges: []
     };
 
-    void this.panel.webview.postMessage(graphListMessage);
-    void this.panel.webview.postMessage(renderMessage);
+    const renderMessage: HostToWebviewMessage = {
+      type: "render",
+      graph: placeholderGraph
+    };
+
+    this.postToWebview(graphListMessage);
+    this.postToWebview(renderMessage);
+  }
+
+  private postToWebview(message: HostToWebviewMessage): void {
+    this.log(`host -> webview ${message.type}`);
+    void this.panel.webview.postMessage(message);
+  }
+
+  private log(message: string): void {
+    this.output.appendLine(`[ExplorerPanel] ${message}`);
   }
 
   private getHtml(webview: vscode.Webview): string {
