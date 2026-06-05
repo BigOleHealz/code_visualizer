@@ -1,0 +1,54 @@
+{
+  "name": "visual-code-explorer",
+  "displayName": "Visual Code Explorer",
+  "description": "Visualize control-flow for Python and TypeScript files.",
+  "version": "0.0.1",
+  "publisher": "local-dev",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onCommand:visualCodeExplorer.visualizeCodebaseOrFile",
+    "onLanguage:python",
+    "onLanguage:typescript",
+    "onLanguage:typescriptreact"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "visualCodeExplorer.visualizeCodebaseOrFile",
+        "title": "Visualize Codebase / File",
+        "category": "Visual Code Explorer"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "visualCodeExplorer.visualizeCodebaseOrFile",
+          "when": "explorerResourceIsFolder || resourceScheme == file",
+          "group": "navigation@50"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "npm run build:extension && npm run build:webview",
+    "build:extension": "node esbuild.js",
+    "build:webview": "vite build",
+    "watch:extension": "node esbuild.js --watch",
+    "watch:webview": "vite build --watch",
+    "check": "tsc --noEmit",
+    "vscode:prepublish": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "@types/vscode": "latest",
+    "esbuild": "latest",
+    "typescript": "latest",
+    "vite": "latest"
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+
+media/webview.js
+media/webview.js.map
+media/webview.css
+media/chunks/
+media/assets/
+
+.DS_Store
+*.vsix

@@ -1,0 +1,48 @@
+:root {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  color: var(--vscode-editor-foreground);
+  background: radial-gradient(circle at top, #17202f 0%, #0d1117 55%);
+  font-family: var(--vscode-font-family);
+}
+
+.container {
+  max-width: 720px;
+  padding: 24px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.subtitle {
+  margin: 0 0 16px;
+  color: var(--vscode-descriptionForeground);
+}
+
+.card {
+  border: 1px solid color-mix(in srgb, var(--vscode-focusBorder), transparent 35%);
+  border-radius: 12px;
+  padding: 16px;
+  background: color-mix(in srgb, var(--vscode-editorWidget-background), transparent 10%);
+}
+
+#events {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.footnote {
+  margin-top: 16px;
+  color: var(--vscode-descriptionForeground);
+}
