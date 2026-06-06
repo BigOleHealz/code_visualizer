@@ -63,24 +63,31 @@ export class ExplorerPanel {
 
   private setWebviewMessageListener(): void {
     this.panel.webview.onDidReceiveMessage(async (message: WebviewToHostMessage) => {
-      if (message.type === "openSource") {
-        this.log(`webview -> host openSource: ${message.source.uri}`);
-        await openSourceInEditor(message.source);
-        return;
-      }
-
-      if (message.type === "selectFunction") {
-        this.log(`webview -> host selectFunction: ${message.id}`);
-        const graph = this.graphsById.get(message.id);
-        if (!graph) {
-          this.log(`No graph found for function id: ${message.id}`);
+      try {
+        if (message.type === "openSource") {
+          this.log(`webview -> host openSource: ${message.source.uri}`);
+          await openSourceInEditor(message.source);
           return;
         }
 
-        this.postToWebview({
-          type: "render",
-          graph
-        });
+        if (message.type === "selectFunction") {
+          this.log(`webview -> host selectFunction: ${message.id}`);
+          const graph = this.graphsById.get(message.id);
+          if (!graph) {
+            this.log(`No graph found for function id: ${message.id}`);
+            return;
+          }
+
+          this.postToWebview({
+            type: "render",
+            graph
+          });
+        }
+      } catch (error) {
+        const description =
+          error instanceof Error ? `${error.message}\n${error.stack ?? ""}` : String(error);
+        this.log(`Message handling failed: ${description}`);
+        void vscode.window.showErrorMessage("Visual Code Explorer failed to open source location.");
       }
     });
   }
