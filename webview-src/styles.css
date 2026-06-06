@@ -4,100 +4,171 @@
 
 body {
   margin: 0;
-  padding: 18px;
+  padding: 16px;
+  min-height: 100vh;
+  box-sizing: border-box;
   color: var(--vscode-editor-foreground);
   background:
-    radial-gradient(900px 380px at 12% -12%, color-mix(in srgb, var(--vscode-focusBorder), #5f7dff 72%) 0%, transparent 58%),
-    radial-gradient(780px 320px at 100% -20%, #2a2e5f 0%, transparent 55%),
-    linear-gradient(180deg, #0c111a 0%, #0a0f18 100%);
-  font-family: var(--vscode-font-family);
+    radial-gradient(960px 340px at 8% -20%, color-mix(in srgb, #4c73ff, transparent 40%) 0%, transparent 70%),
+    radial-gradient(680px 280px at 105% -10%, color-mix(in srgb, #9b5eff, transparent 65%) 0%, transparent 72%),
+    linear-gradient(180deg, #0b1018 0%, #090e16 100%);
+  font-family: Inter, Segoe UI, system-ui, sans-serif;
 }
 
 .shell {
-  max-width: 860px;
-  margin: 0 auto;
+  width: min(1320px, 100%);
+  min-height: calc(100vh - 32px);
+  margin: 0 auto 0;
   display: grid;
-  gap: 14px;
+  gap: 12px;
+  grid-template-rows: auto 1fr auto;
 }
 
 .hero {
-  padding: 14px 14px 4px;
+  border: 1px solid color-mix(in srgb, var(--vscode-focusBorder), transparent 62%);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--vscode-editorWidget-background), transparent 3%) 0%,
+    color-mix(in srgb, #111827, transparent 8%) 100%
+  );
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: center;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff, transparent 95%),
+    0 10px 26px color-mix(in srgb, #000, transparent 72%);
 }
 
 .eyebrow {
   margin: 0 0 6px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  font-size: 11px;
-  color: color-mix(in srgb, var(--vscode-descriptionForeground), #a6bbff 26%);
+  font-size: 10px;
+  color: color-mix(in srgb, #95b8ff, var(--vscode-descriptionForeground) 65%);
 }
 
 h1 {
   margin: 0;
-  font-size: 24px;
+  font-size: 23px;
   line-height: 1.2;
-}
-
-h2 {
-  margin: 0 0 8px;
-  font-size: 16px;
 }
 
 .subtitle {
   margin: 8px 0 0;
-  font-size: 13px;
-  color: color-mix(in srgb, var(--vscode-descriptionForeground), #d5defd 18%);
+  font-size: 12px;
+  color: color-mix(in srgb, var(--vscode-descriptionForeground), #d9e5ff 16%);
 }
 
-.panel {
-  border: 1px solid color-mix(in srgb, var(--vscode-focusBorder), transparent 50%);
-  border-radius: 14px;
-  padding: 16px;
-  background: color-mix(in srgb, var(--vscode-editorWidget-background), transparent 6%);
-  box-shadow:
-    0 10px 28px color-mix(in srgb, #000, transparent 74%),
-    inset 0 1px 0 color-mix(in srgb, #fff, transparent 94%);
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.description,
-.shape,
-.hint {
-  margin: 0;
+.picker-label {
+  font-size: 11px;
   color: var(--vscode-descriptionForeground);
-  font-size: 13px;
 }
 
-.shape {
-  margin-top: 10px;
+.picker {
+  min-width: 220px;
+  border: 1px solid color-mix(in srgb, var(--vscode-input-border), transparent 18%);
+  background: color-mix(in srgb, var(--vscode-input-background), #0f1725 16%);
+  color: var(--vscode-input-foreground);
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 12px;
 }
 
 .button {
-  margin-top: 12px;
-  border: 1px solid color-mix(in srgb, var(--vscode-button-background), #fff 18%);
+  border: 1px solid color-mix(in srgb, var(--vscode-button-background), #ffffff 20%);
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--vscode-button-background), #fff 10%) 0%,
+    color-mix(in srgb, var(--vscode-button-background), #fff 8%) 0%,
     var(--vscode-button-background) 100%
   );
   color: var(--vscode-button-foreground);
-  border-radius: 9px;
-  padding: 8px 12px;
-  cursor: pointer;
+  border-radius: 8px;
+  padding: 7px 11px;
   font-size: 12px;
+  cursor: pointer;
 }
 
 .button:hover {
   background: color-mix(in srgb, var(--vscode-button-background), #fff 12%);
 }
 
-.events {
-  margin: 0;
-  padding-left: 18px;
+.graph-panel {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--vscode-focusBorder), transparent 58%);
+  border-radius: 14px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--vscode-editorWidget-background), transparent 6%) 0%,
+    color-mix(in srgb, #121a27, transparent 10%) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff, transparent 96%),
+    0 12px 34px color-mix(in srgb, #000, transparent 74%);
+}
+
+.graph-canvas {
+  width: 100%;
+  height: clamp(580px, 72vh, 980px);
+}
+
+.empty-state {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 24px;
+  backdrop-filter: blur(1px);
+}
+
+.empty-state.visible {
   display: grid;
-  gap: 6px;
-  font-size: 12px;
+}
+
+.empty-state h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.empty-state p {
+  margin: 10px 0 0;
+  color: var(--vscode-descriptionForeground);
+  font-size: 13px;
+  max-width: 480px;
+}
+
+.footer {
+  border: 1px solid color-mix(in srgb, var(--vscode-focusBorder), transparent 68%);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--vscode-editorWidget-background), transparent 14%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.status-pill {
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #7ca7ff, transparent 45%);
+  background: color-mix(in srgb, #26456d, transparent 16%);
+  color: #dce8ff;
+  padding: 4px 10px;
+  font-size: 11px;
 }
 
 .hint {
-  margin-top: 10px;
+  color: var(--vscode-descriptionForeground);
+  font-size: 12px;
 }

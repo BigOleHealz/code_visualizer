@@ -43,17 +43,22 @@
     "watch:extension": "node esbuild.js --watch",
     "watch:webview": "vite build --watch",
     "dump:python-fixture": "tsx scripts/dump-python-fixture.ts",
+    "screenshot:m3": "tsx scripts/screenshot-m3.ts",
     "check": "tsc --noEmit",
     "vscode:prepublish": "npm run build"
   },
   "dependencies": {
     "@vscode/tree-sitter-wasm": "latest",
+    "cytoscape": "latest",
+    "cytoscape-dagre": "latest",
+    "dagre": "latest",
     "web-tree-sitter": "latest"
   },
   "devDependencies": {
     "@types/node": "latest",
     "@types/vscode": "latest",
     "esbuild": "latest",
+    "playwright": "latest",
     "tsx": "latest",
     "typescript": "latest",
     "vite": "latest"

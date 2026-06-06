@@ -16,12 +16,12 @@ export function nodeShapeForKind(kind: WebviewNodeKind): string {
     case "call":
       return "round-rectangle";
     case "return":
-      return "pill";
+      return "ellipse";
     case "entry":
     case "exit":
-      return "stadium";
+      return "round-rectangle";
     case "statement":
     default:
-      return "rectangle";
+      return "round-rectangle";
   }
 }
